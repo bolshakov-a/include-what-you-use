@@ -22,3 +22,23 @@ bool operator==(int, const Indirect&);
 void TakeByValue(Indirect);
 
 class Unrelated {};
+
+template <typename T>
+void TplFnTakingByRef(const T&) {
+}
+template <typename T>
+void TplFnTakingByForwardingRef(T&&) {
+}
+template <typename T>
+void TplFnTakingByValue(T) {
+}
+template <typename T>
+void TplFnTakingAnyAndIndirect(T, Indirect) {
+}
+
+void TakeIntAndEllipsis(int, ...);
+void TakeIndirectAndEllipsis(Indirect, ...);
+
+using ProvidingAlias2 = Indirect;
+
+void FnHavingDefArg(int, const Indirect& = ProvidingAlias2{});

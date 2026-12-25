@@ -3926,7 +3926,7 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
     // GetDefinitionAsWritten here is mainly to get the template pattern from
     // an instantiated function so as to have placeholders (:N) instead of
     // substituted template arguments in 'name'.
-    const NamedDecl* defn = GetDefinitionAsWritten(callee);
+    const auto* defn = cast<FunctionDecl>(GetDefinitionAsWritten(callee));
     string name = GetWrittenQualifiedNameAsString(defn, /*with_fn_args=*/true);
     // If the function has an explicit mapping, it should rather be reported
     // because the fact that it is declared in the same header as its argument
@@ -3936,7 +3936,11 @@ class IwyuBaseAstVisitor : public BaseAstVisitor<Derived> {
       return false;
     if (const auto* call_expr = dyn_cast_or_null<CallExpr>(calling_expr)) {
       OptionalFileEntryRef fn_file = GetFileEntry(defn);
-      for (const Expr* arg : call_expr->arguments()) {
+      for (auto [arg, parm] : zip(call_expr->arguments(), defn->parameters())) {
+        if (arg->isDefaultArgument())
+          return false;
+        if (RemoveReference(parm->getType())->isTemplateTypeParmType())
+          continue;
         // Probably, all the argument type components should be enumerated, but
         // I (bolshakov) decided to be conservative and to consider only the
         // dereferenced canonical type. Expression type is always dereferenced.
